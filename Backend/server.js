@@ -156,7 +156,6 @@ app.post('/api/products/seed', async (req, res) => {
   }
 });
 
-// 4. Pobieranie ofert/powiadomień z MongoDB
 app.get('/api/offers', async (req, res) => {
   try {
     const offers = await Offer.find().sort({ createdAt: -1 });

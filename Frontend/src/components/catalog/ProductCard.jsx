@@ -128,7 +128,6 @@ export function ProductCard({ product }) {
             </button>
           </div>
 
-          {/* Przycisk Dodaj do koszyka */}
           <button
             type="button"
             onClick={handleAddToCart}
