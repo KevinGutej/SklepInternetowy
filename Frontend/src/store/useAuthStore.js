@@ -1,20 +1,42 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
-// Domyślny użytkownik na start (gdy dorobimy logowanie/rejestrację,
-// będzie tutaj null dopóki użytkownik się nie zaloguje)
-const INITIAL_USER = {
-  companyName: 'Kevin Hurtownia Elektr...',
-  firstName: 'Kevin',
-  lastName: 'Kowalski',
-  email: 'biuro@kevinhurtownia.pl',
-};
+const STORAGE_KEY = 'voltix_user';
 
 export function useAuthStore() {
-  const [user, setUser] = useState(INITIAL_USER);
+  const [user, setUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
 
-  // Gotowe funkcje do podpięcia pod LoginForm i RegisterForm w przyszłości
-  const login = (userData) => setUser(userData);
-  const logout = () => setUser(null);
+  useEffect(() => {
+    const syncAuth = () => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        setUser(saved ? JSON.parse(saved) : null);
+      } catch {
+        setUser(null);
+      }
+    };
+
+    window.addEventListener('voltix-auth-change', syncAuth);
+    return () => window.removeEventListener('voltix-auth-change', syncAuth);
+  }, []);
+
+  const login = (userData) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
+    setUser(userData);
+    window.dispatchEvent(new Event('voltix-auth-change'));
+  };
+
+  const logout = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    setUser(null);
+    window.dispatchEvent(new Event('voltix-auth-change'));
+  };
 
   return {
     user,
