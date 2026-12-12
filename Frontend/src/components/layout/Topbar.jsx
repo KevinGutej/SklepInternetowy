@@ -1,23 +1,21 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search, X, Users, Bell, Tag } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 
 const API_URL = 'http://localhost:5000/api';
 
 export function Topbar() {
+  const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [priceType, setPriceType] = useState('netto');
 
-  // Dane pobierane wyłącznie z MongoDB
   const [isDbConnected, setIsDbConnected] = useState(false);
   const [products, setProducts] = useState([]);
   const [notifications, setNotifications] = useState([]);
 
-  // Stan użytkownika (gotowy pod przyszłe logowanie/rejestrację)
   const { user } = useAuthStore();
-
-  // Stan otwarcia menu dzwonka
   const [isNotifOpen, setIsNotifOpen] = useState(false);
 
   const unreadCount = notifications.filter((n) => n.unread).length;
@@ -100,7 +98,7 @@ export function Topbar() {
 
   return (
     <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white px-6 py-3.5">
-      {/* Lewa strona: Wyszukiwarka produktów z bazy MongoDB po nazwie */}
+      {/* Lewa strona: Wyszukiwarka produktów z bazy MongoDB */}
       <div className="relative w-full max-w-md">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input
@@ -153,9 +151,8 @@ export function Topbar() {
         )}
       </div>
 
-      {/* Prawa strona: Status bazy + Netto/Brutto + Kafelek Firmy/Powiadomień/Pomocy */}
+      {/* Prawa strona: Status bazy + Netto/Brutto + Ikonka konta / Dzwonek / Pomoc */}
       <div className="flex flex-wrap items-center gap-2.5">
-        {/* 1. Magazyn Główny (status MongoDB) */}
         <div className="flex items-center gap-2.5 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3.5 py-2">
           <span
             className={`h-2.5 w-2.5 rounded-full transition-colors ${
@@ -174,7 +171,6 @@ export function Topbar() {
           </div>
         </div>
 
-        {/* 2. Przyciski Cena netto / Cena brutto */}
         <button
           type="button"
           onClick={() => setPriceType('netto')}
@@ -199,24 +195,33 @@ export function Topbar() {
           Cena brutto {priceType === 'brutto' && '(wybrany)'}
         </button>
 
-        {/* 3. Kafelek: Firma + Zalogowany użytkownik + Rozwijany Dzwonek + Pomoc */}
+        {/* Prawy kafelek */}
         <div className="relative flex items-center gap-3.5 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 shadow-2xs">
-          <div className="flex items-center gap-2.5">
-            <Users className="h-5 w-5 shrink-0 text-slate-500" />
-            <div className="leading-tight">
-              <div className="flex items-center gap-1.5">
-                <p className="text-xs font-bold text-slate-900">
-                  {user ? user.companyName : 'Kevin Hurtownia Elektr...'}
+          {user ? (
+            <div className="flex items-center gap-2.5">
+              <Users className="h-5 w-5 shrink-0 text-slate-500" />
+              <div className="leading-tight">
+                <div className="flex items-center gap-1.5">
+                  <p className="text-xs font-bold text-slate-900">
+                    {user.companyName}
+                  </p>
+                  <span className="h-1 w-1 rounded-full bg-slate-900" />
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  Zalogowany: {user.firstName} {user.lastName}
                 </p>
-                <span className="h-1 w-1 rounded-full bg-slate-900" />
               </div>
-              <p className="text-[11px] text-slate-500">
-                {user
-                  ? `Zalogowany: ${user.firstName} ${user.lastName}`
-                  : 'Niezalogowany (Gość)'}
-              </p>
             </div>
-          </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => navigate('/rejestracja')}
+              className="rounded-lg p-1.5 text-slate-600 transition hover:bg-amber-50 hover:text-amber-600"
+              title="Utwórz konto"
+            >
+              <Users className="h-5 w-5" />
+            </button>
+          )}
 
           <button
             type="button"
@@ -237,7 +242,6 @@ export function Topbar() {
             <p className="text-xs font-bold text-slate-900">801 400 500</p>
           </div>
 
-          {/* Rozwijana lista ofert pobrana z MongoDB */}
           {isNotifOpen && (
             <div className="absolute right-0 top-full z-30 mt-2 w-80 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
               <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2.5">

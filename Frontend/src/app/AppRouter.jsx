@@ -28,6 +28,8 @@ export function AppRouter() {
           <Route path="/ustawienia" element={<SettingsPage />} />
         </Route>
 
+        <Route path="/logowanie" element={<LoginPage />} />
+        <Route path="/rejestracja" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
       </Routes>
